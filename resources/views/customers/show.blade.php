@@ -26,8 +26,8 @@
                         <div class="ml-3">
                             <h4 class="mb-1">{{ $customer->name }}</h4>
                             <p class="mb-2">{{ $customer->shopname }}</p>
-                            <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-primary font-size-14">Edit</a>
-                            <a href="{{ route('customers.index') }}" class="btn btn-danger font-size-14">Back</a>
+                            <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-primary font-size-14">Modifier</a>
+                            <a href="{{ route('customers.index') }}" class="btn btn-danger font-size-14">Retour</a>
                         </div>
                     </div>
                     <ul class="list-inline p-0 m-0">

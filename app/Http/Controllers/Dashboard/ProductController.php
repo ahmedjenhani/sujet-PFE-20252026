@@ -86,15 +86,16 @@ class ProductController extends Controller
          */
         if ($file = $request->file('product_image')) {
             $fileName = hexdec(uniqid()).'.'.$file->getClientOriginalExtension();
-            $path = 'public/products/';
+            $path = 'products';
 
-            $file->storeAs($path, $fileName);
+            // Store the file using the public disk
+            $file->storeAs($path, $fileName, 'public');
             $validatedData['product_image'] = $fileName;
         }
 
         Product::create($validatedData);
 
-        return Redirect::route('products.index')->with('success', 'Product has been created!');
+        return Redirect::route('products.index')->with('success', 'Produit créé avec succès!');
     }
 
     /**
@@ -150,22 +151,23 @@ class ProductController extends Controller
          */
         if ($file = $request->file('product_image')) {
             $fileName = hexdec(uniqid()).'.'.$file->getClientOriginalExtension();
-            $path = 'public/products/';
+            $path = 'products';
 
             /**
              * Delete photo if exists.
              */
             if($product->product_image){
-                Storage::delete($path . $product->product_image);
+                Storage::disk('public')->delete($path . '/' . $product->product_image);
             }
 
-            $file->storeAs($path, $fileName);
+            // Store the file using the public disk
+            $file->storeAs($path, $fileName, 'public');
             $validatedData['product_image'] = $fileName;
         }
 
         Product::where('id', $product->id)->update($validatedData);
 
-        return Redirect::route('products.index')->with('success', 'Product has been updated!');
+        return Redirect::route('products.index')->with('success', 'Produit mis à jour avec succès!');
     }
 
     /**
@@ -177,12 +179,12 @@ class ProductController extends Controller
          * Delete photo if exists.
          */
         if($product->product_image){
-            Storage::delete('public/products/' . $product->product_image);
+            Storage::disk('public')->delete('products/' . $product->product_image);
         }
 
         Product::destroy($product->id);
 
-        return Redirect::route('products.index')->with('success', 'Product has been deleted!');
+        return Redirect::route('products.index')->with('success', 'Produit supprimé avec succès!');
     }
 
     /**
@@ -231,9 +233,9 @@ class ProductController extends Controller
 
         } catch (Exception $e) {
             // $error_code = $e->errorInfo[1];
-            return Redirect::route('products.index')->with('error', 'There was a problem uploading the data!');
+            return Redirect::route('products.index')->with('error', 'Il y a eu un problème lors du téléchargement des données!');
         }
-        return Redirect::route('products.index')->with('success', 'Data has been successfully imported!');
+        return Redirect::route('products.index')->with('success', 'Les données ont été importées avec succès!');
     }
 
     public function exportExcel($products){

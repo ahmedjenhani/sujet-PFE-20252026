@@ -109,7 +109,7 @@ class PaySalaryController extends Controller
 
         PaySalary::create($validatedData);
 
-        return Redirect::route('pay-salary.payHistory')->with('success', 'Employee Salary Paid Successfully!');
+        return Redirect::route('pay-salary.payHistory')->with('success', 'Salaire de l\'employé payé avec succès!');
     }
 
     /**
@@ -143,6 +143,6 @@ class PaySalaryController extends Controller
     {
         PaySalary::destroy($paySalary->id);
 
-        return Redirect::route('pay-salary.payHistory')->with('success', 'Employee History Pay Salary has been deleted!');
+        return Redirect::route('pay-salary.payHistory')->with('success', 'Historique de paiement de salaire supprimé avec succès!');
     }
 }

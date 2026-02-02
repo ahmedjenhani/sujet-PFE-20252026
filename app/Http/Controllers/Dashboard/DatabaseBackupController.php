@@ -1,101 +1,5 @@
 <?php
-/*
 
-namespace App\Http\Controllers\Dashboard;
-
-use File;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Redirect;
-
-class DatabaseBackupController extends Controller
-{    public function index()
-    {
-        return view('database.index', [
-            'files' => File::allFiles(storage_path('/app/POS'))
-        ]);
-    }
-
-    // Backup database is not working, and you need to enter manually in terminal with command php artisan backup:run.
-    public function create(){
-        \Artisan::call('backup:run');
-
-        return Redirect::route('backup.index')->with('success', 'Database Backup Successfully!');
-    }
-
-    public function download(String $getFileName)
-    {
-        $path = storage_path('app\POS/' . $getFileName);
-
-        return response()->download($path);
-    }
-
-    public function delete(String $getFileName)
-    {
-        Storage::delete('POS/' . $getFileName);
-
-        return Redirect::route('backup.index')->with('success', 'Database Deleted Successfully!');
-    }
-}
-
-<?php
-
-namespace App\Http\Controllers\Dashboard;
-
-use File;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Facades\Artisan;
-
-class DatabaseBackupController extends Controller
-{
-    public function index()
-    {
-        return view('database.index', [
-            'files' => File::allFiles(storage_path('/app/POS'))
-        ]);
-    }
-
-    public function create()
-    {
-        try {
-            // Call the backup:run Artisan command
-            $exitCode = Artisan::call('backup:run');
-
-            // Check if the command was successful
-            if ($exitCode === 0) {
-                return Redirect::route('backup.index')->with('success', 'Database Backup Successfully!');
-            } else {
-                return Redirect::route('backup.index')->with('error', 'Database Backup Failed with exit code: ' . $exitCode);
-            }
-        } catch (\Exception $e) {
-            // Log the error
-            \Log::error('Database backup failed: ' . $e->getMessage());
-
-            // Return an error message
-            return Redirect::route('backup.index')->with('error', 'Database Backup Failed: ' . $e->getMessage());
-        }
-    }
-
-    public function download(String $getFileName)
-    {
-        $path = storage_path('app/POS/' . $getFileName);
-
-        return response()->download($path);
-    }
-
-    public function delete(String $getFileName)
-    {
-        Storage::delete('POS/' . $getFileName);
-
-        return Redirect::route('backup.index')->with('success', 'Database Deleted Successfully!');
-    }
-}
-
-*/
 namespace App\Http\Controllers\Dashboard;
 
 use File;
@@ -110,43 +14,99 @@ class DatabaseBackupController extends Controller
 {
     public function index()
     {
+        $backupDirectory = storage_path('app/Laravel');
+        
+        // Create directory if it doesn't exist
+        if (!File::isDirectory($backupDirectory)) {
+            File::makeDirectory($backupDirectory, 0777, true, true);
+        }
+
         return view('database.index', [
-            'files' => File::allFiles(storage_path('/app/POS'))
+            'files' => File::allFiles($backupDirectory)
         ]);
     }
 
     public function create()
     {
         try {
-            // Call the backup:run Artisan command
-            $exitCode = Artisan::call('backup:run');
+            // Ensure the Laravel backup directory exists
+            $backupDirectory = storage_path('app/Laravel');
+            if (!File::isDirectory($backupDirectory)) {
+                File::makeDirectory($backupDirectory, 0777, true, true);
+            }
+
+            // Use a simpler command that should work in most environments
+            // For Windows cmd.exe, use the correct syntax with &&
+            $command = 'cd /d "' . base_path() . '" && php artisan backup:run --only-db --disable-notifications';
+            
+            // Execute the command and capture output
+            $output = [];
+            $exitCode = 0;
+            
+            exec($command . ' 2>&1', $output, $exitCode);
+            
+            $outputString = implode("\n", $output);
 
             // Check if the command was successful
             if ($exitCode === 0) {
-                return Redirect::route('backup.index')->with('success', 'Database Backup Successfully!');
+                return Redirect::route('backup.index')->with('success', 'Sauvegarde de la base de données réussie!');
             } else {
-                return Redirect::route('backup.index')->with('error', 'Database Backup Failed with exit code: ' . $exitCode);
+                Log::error('Backup command failed with output: ' . $outputString);
+                return Redirect::route('backup.index')->with('error', "Échec de la sauvegarde. Code: $exitCode | Détails: " . substr($outputString, 0, 500));
             }
         } catch (\Exception $e) {
             // Log the error
             Log::error('Database backup failed: ' . $e->getMessage());
 
             // Return an error message
-            return Redirect::route('backup.index')->with('error', 'Database Backup Failed: ' . $e->getMessage());
+            return Redirect::route('backup.index')->with('error', 'Échec de la sauvegarde de la base de données : ' . $e->getMessage());
         }
     }
 
     public function download(String $getFileName)
     {
-        $path = storage_path('app/POS/' . $getFileName);
+        // Download the specified backup file
+        $path = storage_path('app/Laravel/' . $getFileName);
 
         return response()->download($path);
     }
 
     public function delete(String $getFileName)
     {
-        Storage::delete('POS/' . $getFileName);
+        // Delete the specified backup file
+        Storage::delete('Laravel/' . $getFileName);
 
-        return Redirect::route('backup.index')->with('success', 'Database Deleted Successfully!');
+        return Redirect::route('backup.index')->with('success', 'Sauvegarde de la base de données supprimée avec succès!');
+    }
+
+    /**
+     * Get the PHP executable path
+     */
+    private function getPhpExecutable()
+    {
+        // First try to get from PHP_BINDIR
+        if (defined('PHP_BINDIR')) {
+            $phpPath = PHP_BINDIR . DIRECTORY_SEPARATOR . 'php';
+            if (file_exists($phpPath)) {
+                return $phpPath;
+            }
+        }
+
+        // Try common Windows paths
+        $commonPaths = [
+            'C:\\xampp\\php\\php.exe',
+            'C:\\wamp\\bin\\php\\php.exe', 
+            'C:\\Program Files\\xampp\\php\\php.exe',
+            'C:\\Program Files (x86)\\xampp\\php\\php.exe',
+        ];
+
+        foreach ($commonPaths as $path) {
+            if (file_exists($path)) {
+                return $path;
+            }
+        }
+
+        // Fallback to just 'php' and hope it's in PATH
+        return 'php';
     }
 }

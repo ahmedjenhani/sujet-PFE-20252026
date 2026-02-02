@@ -73,7 +73,7 @@ class UserController extends Controller
             $user->assignRole($request->role);
         }
 
-        return Redirect::route('users.index')->with('success', 'New User has been created!');
+        return Redirect::route('users.index')->with('success', 'Nouvel utilisateur créé avec succès!');
     }
 
     /**
@@ -140,7 +140,7 @@ class UserController extends Controller
             $userData->syncRoles($request->role);
         }
 
-        return Redirect::route('users.index')->with('success', 'User has been updated!');
+        return Redirect::route('users.index')->with('success', 'Utilisateur mis à jour avec succès!');
     }
 
     /**
@@ -157,6 +157,6 @@ class UserController extends Controller
 
         User::destroy($user->id);
 
-        return Redirect::route('users.index')->with('success', 'User has been deleted!');
+        return Redirect::route('users.index')->with('success', 'Utilisateur supprimé avec succès!');
     }
 }

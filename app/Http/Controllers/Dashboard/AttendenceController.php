@@ -67,7 +67,7 @@ class AttendenceController extends Controller
             $attend->save();
         }
 
-        return Redirect::route('attendence.index')->with('success', 'Attendence has been Created!');
+        return Redirect::route('attendence.index')->with('success', 'Acompte de présence créé avec succès!');
     }
 
     /**

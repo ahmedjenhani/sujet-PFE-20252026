@@ -50,7 +50,7 @@ class CategoryController extends Controller
 
         Category::create($validatedData);
 
-        return Redirect::route('categories.index')->with('success', 'Category has been created!');
+        return Redirect::route('categories.index')->with('success', 'Catégorie créée avec succès!');
     }
 
     /**
@@ -85,7 +85,7 @@ class CategoryController extends Controller
 
         Category::where('slug', $category->slug)->update($validatedData);
 
-        return Redirect::route('categories.index')->with('success', 'Category has been updated!');
+        return Redirect::route('categories.index')->with('success', 'Catégorie mise à jour avec succès!');
     }
 
     /**
@@ -95,6 +95,6 @@ class CategoryController extends Controller
     {
         Category::destroy($category->slug);
 
-        return Redirect::route('categories.index')->with('success', 'Category has been deleted!');
+        return Redirect::route('categories.index')->with('success', 'Catégorie supprimée avec succès!');
     }
 }

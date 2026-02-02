@@ -7,7 +7,7 @@
             @if (session()->has('success'))
                 <div class="alert text-white bg-success" role="alert">
                     <div class="iq-alert-text">{{ session('success') }}</div>
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
                     <i class="ri-close-line"></i>
                     </button>
                 </div>
@@ -19,7 +19,7 @@
                         the pay salary experience, ensuring pay salary retention. </p>
                 </div>
                 <div>
-                <a href="{{ route('advance-salary.index') }}" class="btn btn-danger add-list"><i class="fa-solid fa-trash mr-3"></i>Clear Search</a>
+                <a href="{{ route('advance-salary.index') }}" class="btn btn-danger add-list"><i class="fa-solid fa-trash mr-3"></i>Effacer la recherche</a>
                 </div>
             </div>
         </div>
@@ -28,7 +28,7 @@
             <form action="{{ route('advance-salary.index') }}" method="get">
                 <div class="d-flex flex-wrap align-items-center justify-content-between">
                     <div class="form-group row">
-                        <label for="row" class="col-sm-3 align-self-center">Row:</label>
+                        <label for="row" class="col-sm-3 align-self-center">Ligne:</label>
                         <div class="col-sm-9">
                             <select class="form-control" name="row">
                                 <option value="10" @if(request('row') == '10')selected="selected"@endif>10</option>
@@ -43,7 +43,7 @@
                         <label class="control-label col-sm-3 align-self-center" for="search">Chercher:</label>
                         <div class="col-sm-8">
                             <div class="input-group">
-                                <input type="text" id="search" class="form-control" name="search" placeholder="Search employee" value="{{ request('search') }}">
+                                <input type="text" id="search" class="form-control" name="search" placeholder="Chercher un employé" value="{{ request('search') }}">
                                 <div class="input-group-append">
                                     <button type="submit" class="input-group-text bg-primary"><i class="fa-solid fa-magnifying-glass font-size-20"></i></button>
                                 </div>
@@ -59,12 +59,12 @@
                 <table class="table mb-0">
                     <thead class="bg-white text-uppercase">
                         <tr class="ligth ligth-data">
-                            <th>Num
+                            <th>Num</th>
                             <th>Photo</th>
-                            <th>@sortablelink('employee.name', 'name')</th>
-                            <th>@sortablelink('date')</th>
-                            <th>@sortablelink('employee.salary', 'salary')</th>
-                            <th>@sortablelink('advance_salary', 'advance salary')</th>
+                            <th>@sortablelink('employee.name', 'Nom de l\'employé')</th>
+                            <th>@sortablelink('date', 'Date')</th>
+                            <th>@sortablelink('employee.salary', 'Salaire')</th>
+                            <th>@sortablelink('advance_salary', 'Salaire avancé')</th>
                             <th>Due</th>
                             <th>Action</th>
                         </tr>
@@ -92,8 +92,8 @@
 
                         @empty
                         <div class="alert text-white bg-danger" role="alert">
-                            <div class="iq-alert-text">Data not Found.</div>
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <div class="iq-alert-text">Données non trouvées.</div>
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
                             <i class="ri-close-line"></i>
                             </button>
                         </div>
